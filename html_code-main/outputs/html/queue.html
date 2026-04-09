@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linear Data Structures - Queue</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #1f2937;
+        }
+
+        .container {
+            width: min(1100px, 92%);
+            margin: 30px auto 60px;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #1d4ed8, #2563eb);
+            color: white;
+            padding: 32px;
+            border-radius: 18px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+            margin-bottom: 24px;
+        }
+
+        .hero h1 {
+            margin: 0 0 8px;
+            font-size: 2rem;
+        }
+
+        .hero h2 {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: normal;
+            opacity: 0.95;
+        }
+
+        .card, .scene-card {
+            background: white;
+            border-radius: 16px;
+            padding: 22px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+        }
+
+        .card h2 {
+            margin-top: 0;
+        }
+
+        .objectives {
+            margin: 0;
+            padding-left: 22px;
+        }
+
+        .objectives li {
+            margin-bottom: 8px;
+            line-height: 1.6;
+        }
+
+        .scene-card h3 {
+            margin-top: 0;
+            margin-bottom: 14px;
+            font-size: 1.35rem;
+            color: #111827;
+        }
+
+        .scene-body p {
+            line-height: 1.8;
+            margin: 0 0 12px;
+            font-size: 1rem;
+        }
+
+        .scene-body p:last-child {
+            margin-bottom: 0;
+        }
+
+        @media (max-width: 700px) {
+            .hero {
+                padding: 24px;
+            }
+
+            .hero h1 {
+                font-size: 1.6rem;
+            }
+
+            .scene-card h3 {
+                font-size: 1.15rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="hero">
+            <h1>Linear Data Structures</h1>
+            <h2>Subtopic: Queue</h2>
+        </header>
+
+        
+
+        
+        <section class="scene-card">
+            <h3>What is a Queue?</h3>
+            <div class="scene-body">
+                <p>A Queue is a linear data structure that follows the First-In-First-Out (FIFO) principle. Imagine a line of people waiting to buy tickets at a movie theater. The first person in line is the first one to be served. Similarly, in a Queue, the first element that is added is the first one to be removed.</p>
+            </div>
+        </section>
+        
+        <section class="scene-card">
+            <h3>Use Cases of Queues</h3>
+            <div class="scene-body">
+                <p>Queues are widely used in various applications such as operating systems, computer networks, and message passing systems. For instance, in an operating system, the CPU scheduler uses a queue to manage the execution of processes.</p>
+            </div>
+        </section>
+        
+        <section class="scene-card">
+            <h3>Basic Operations of a Queue</h3>
+            <div class="scene-body">
+                <p>The basic operations of a Queue are: Enqueue (add an element), Dequeue (remove an element), and Peek (view the front element).</p>
+            </div>
+        </section>
+        
+        <section class="scene-card">
+            <h3>Enqueue Operation</h3>
+            <div class="scene-body">
+                <p>The Enqueue operation adds an element to the end of the Queue. In the context of our movie theater example, this is equivalent to a new person joining the end of the line.</p>
+            </div>
+        </section>
+        
+        <section class="scene-card">
+            <h3>Dequeue Operation</h3>
+            <div class="scene-body">
+                <p>The Dequeue operation removes the front element from the Queue. In the context of our movie theater example, this is equivalent to serving the next person in line.</p>
+            </div>
+        </section>
+        
+        <section class="scene-card">
+            <h3>Peek Operation</h3>
+            <div class="scene-body">
+                <p>The Peek operation allows us to view the front element of the Queue without removing it. In the context of our movie theater example, this is equivalent to checking who is next in line without serving them.</p>
+            </div>
+        </section>
+        
+    </div>
+</body>
+</html>

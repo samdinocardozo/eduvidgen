@@ -1,0 +1,49 @@
+---
+{
+  "topic": "Linear Data Structures",
+  "subtopic": "Stack",
+  "scenes": [
+    {
+      "scene_id": 1,
+      "slide_title": "Introduction to Stacks",
+      "narration": "A Stack is a Linear Data Structure that follows the Last-In-First-Out principle, also known as LIFO. Imagine a stack of plates. When you add a plate, it goes on top. When you remove a plate, it comes off the top. This is the same principle that a Stack follows. It is also called a Last-In-Stack (LIS) or Last-Entered-First-Out (LEFO) data structure.",
+      "diagram_type": "none",
+      "duration_seconds": 45
+    },
+    {
+      "scene_id": 2,
+      "slide_title": "Basic Operations of a Stack",
+      "narration": "There are four basic operations of a Stack: Push, Pop, Top, and Size. Let's discuss each one.",
+      "diagram_type": "none",
+      "duration_seconds": 30
+    },
+    {
+      "scene_id": 3,
+      "slide_title": "Push Operation",
+      "narration": "The Push operation adds an element to the top of the Stack. It increases the size of the Stack by one. Let's see how it works with an example.",
+      "diagram_type": "diagram",
+      "duration_seconds": 45
+    },
+    {
+      "scene_id": 4,
+      "slide_title": "Pop Operation",
+      "narration": "The Pop operation removes the top element from the Stack. It decreases the size of the Stack by one. Let's see how it works with an example.",
+      "diagram_type": "diagram",
+      "duration_seconds": 45
+    },
+    {
+      "scene_id": 5,
+      "slide_title": "Top and Size Operations",
+      "narration": "The Top operation returns the top element of the Stack without removing it. The Size operation returns the number of elements in the Stack. Both operations have a time complexity of O(1).",
+      "diagram_type": "none",
+      "duration_seconds": 60
+    },
+    {
+      "scene_id": 6,
+      "slide_title": "Advantages and Disadvantages of a Stack",
+      "narration": "Stacks have several advantages and disadvantages. Let's discuss them.",
+      "diagram_type": "none",
+      "duration_seconds": 90
+    }
+  ]
+}
