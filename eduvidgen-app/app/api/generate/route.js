@@ -34,18 +34,21 @@ export async function POST(request) {
 
           const pythonProcess = spawn('python', [PYTHON_SCRIPT, topic, userIdVal], {
             cwd: path.join(process.cwd(), '..', 'html_code-main'),
-            shell: true,
             env: {
               ...process.env,
               PYTHONUNBUFFERED: '1',
+              SUPABASE_URL: process.env.SUPABASE_URL,
+              SUPABASE_SERVICE_KEY: process.env.SUPABASE_SERVICE_KEY,
             },
           });
 
           let stdoutData = '';
           let stderrData = '';
           let currentUrls = {};
+          let output = '';
 
           pythonProcess.stdout.on('data', (data) => {
+            output += data.toString();
             const text = data.toString();
             stdoutData += text;
             
@@ -53,12 +56,31 @@ export async function POST(request) {
             for (const line of lines) {
               if (line.startsWith('Status: ')) {
                 const status = line.replace('Status: ', '').trim();
+                
+                // Skip completed here - let on('close') handle it with full data
+                if (status === 'completed') continue;
+                
                 send({ status, message: getStatusMessage(status), ...currentUrls });
               }
               if (line.startsWith('Video URL: ')) {
                 const videoUrl = line.replace('Video URL: ', '').trim();
-                currentUrls = { videoUrl };
-                send({ status: 'completed', message: 'Video generated!', videoUrl });
+                currentUrls = { ...currentUrls, videoUrl };
+              }
+              if (line.startsWith('Script: ')) {
+                const script = line.replace('Script: ', '').trim();
+                try {
+                  currentUrls.script = JSON.parse(script);
+                } catch (e) {
+                  currentUrls.script = script;
+                }
+              }
+              if (line.startsWith('Scenes: ')) {
+                const scenes = line.replace('Scenes: ', '').trim();
+                try {
+                  currentUrls.scenes = JSON.parse(scenes);
+                } catch (e) {
+                  currentUrls.scenes = scenes;
+                }
               }
             }
           });
@@ -68,8 +90,19 @@ export async function POST(request) {
           });
 
           pythonProcess.on('close', (code) => {
+            // Extract final URL from the last line of output
+            const lines = output.trim().split('\n');
+            const lastLine = lines[lines.length - 1];
+            
+            console.log("FINAL OUTPUT:", output);
+            console.log("EXTRACTED URL:", lastLine);
+            
+            if (lastLine.startsWith('http')) {
+              currentUrls = { ...currentUrls, videoUrl: lastLine };
+            }
+            
             if (code === 0) {
-              send({ status: 'completed', message: 'Video generated successfully!' });
+              send({ status: 'completed', message: 'Video generated successfully!', ...currentUrls });
             } else {
               send({ status: 'error', message: stderrData || 'Pipeline failed' });
             }

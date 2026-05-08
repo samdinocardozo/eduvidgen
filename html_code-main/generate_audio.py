@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 from typing import Any, Dict, List
 
@@ -53,7 +54,8 @@ def generate_scene_audios(script: Dict[str, Any], output_dir: str) -> List[str]:
         title = safe_filename(str(scene.get("slide_title", f"scene_{i}")))
         audio_path = out_dir / f"scene_{i:03d}_{title}.wav"
 
-        print(f"Generating audio for Scene {i}...")
+        print(f"Status: generating_audio_scene_{i}")
+        sys.stdout.flush()
         _tts.tts_to_file(text=text, file_path=str(audio_path))
 
         audio_files.append(str(audio_path))
@@ -66,6 +68,9 @@ def generate_full_audio(script: Dict[str, Any], output_file: str) -> str:
     Generate one single audio file for the full script.
     """
     load_tts()
+
+    print("Status: generating_full_audio")
+    sys.stdout.flush()
 
     parts: List[str] = []
 

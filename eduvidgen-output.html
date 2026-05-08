@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduVidGen – Final Output Preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,900;1,900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       DESIGN TOKENS
+    ============================================================ */
+    :root {
+      /* Colors */
+      --clr-page-bg:        #171717;
+      --clr-surface-dark:   #0a0a0a;
+      --clr-surface-mid:    #262626;
+      --clr-surface-card:   #171717;
+      --clr-icon-bg:        #525252;
+      --clr-border-dim:     #404040;
+      --clr-border-mid:     #525252;
+      --clr-video-bg:       #0d0d0d;
+      --clr-video-inner:    #1a1a1a;
+      --clr-blue:           #2563eb;
+      --clr-text-heading:   #696c79;
+      --clr-text-muted:     #a3a3a3;
+      --clr-text-sub:       #737373;
+      --clr-text-body:      #d4d4d4;
+      --clr-text-white:     #ffffff;
+      --clr-text-dim:       #404040;
+      --clr-script-border:  #737373;
+
+      /* Font sizes */
+      --fs-30:  30px;
+      --fs-20:  20px;
+      --fs-16:  16px;
+      --fs-14:  14px;
+      --fs-12:  12px;
+
+      /* Spacing */
+      --sp-16:  16px;
+      --sp-24:  24px;
+      --sp-32:  32px;
+
+      /* Radii */
+      --r-4:    4px;
+      --r-8:    8px;
+    }
+
+    /* ============================================================
+       RESET & BASE
+    ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background-color: var(--clr-page-bg);
+      color: var(--clr-text-white);
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { text-decoration: none; color: inherit; }
+    button { cursor: pointer; border: none; background: none; font-family: inherit; color: inherit; }
+    img { display: block; }
+
+    /* ============================================================
+       PAGE WRAPPER
+    ============================================================ */
+    .page {
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 26px 27px 40px;
+    }
+
+    /* ============================================================
+       TOP HEADER
+    ============================================================ */
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .page-header__text { flex: 1; }
+
+    .page-header__title {
+      font-size: var(--fs-30);
+      line-height: 36px;
+      color: var(--clr-text-heading);
+      font-weight: 400;
+    }
+
+    .page-header__subtitle {
+      font-size: var(--fs-16);
+      line-height: 24px;
+      color: var(--clr-text-muted);
+      margin-top: 8px;
+    }
+
+    /* Avatar (top-right) */
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 9999px;
+      overflow: hidden;
+      flex-shrink: 0;
+      margin-left: 16px;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* ============================================================
+       MAIN CONTENT  (left video + right script panel)
+    ============================================================ */
+    .content-row {
+      display: flex;
+      gap: 24px;
+      align-items: flex-start;
+    }
+
+    /* -------- LEFT COLUMN -------- */
+    .video-col {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* "Video Output" label */
+    .video-col__label {
+      font-size: var(--fs-20);
+      font-weight: 900;
+      font-style: italic;
+      line-height: 36px;
+      color: var(--clr-text-heading);
+      margin-bottom: 12px;
+    }
+
+    /* Outer dark container */
+    .video-wrapper {
+      background-color: var(--clr-video-bg);
+      border-radius: var(--r-8);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Inner video player area */
+    .video-player {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background-color: var(--clr-video-inner);
+      border-radius: var(--r-8);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .video-player__play-btn {
+      width: 100px;
+      height: 100px;
+      cursor: pointer;
+      position: relative;
+      z-index: 2;
+      transition: transform 0.2s;
+    }
+
+    .video-player__play-btn:hover { transform: scale(1.08); }
+
+    .video-player__play-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    /* "click to check video" caption */
+    .video-caption {
+      font-size: var(--fs-14);
+      line-height: 20px;
+      color: var(--clr-text-dim);
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    /* -------- ACTION BUTTONS -------- */
+    .video-actions {
+      display: flex;
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      height: 48px;
+      border-radius: var(--r-8);
+      font-size: var(--fs-16);
+      font-weight: 400;
+      cursor: pointer;
+      border: none;
+      transition: background-color 0.2s, transform 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+
+    .btn--primary {
+      background-color: var(--clr-blue);
+      color: var(--clr-text-white);
+      flex: 1;
+    }
+
+    .btn--primary:hover { background-color: #1d4fd8; }
+
+    .btn__icon {
+      width: 16px;
+      height: 16px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    /* -------- STATS BAR -------- */
+    .stats-bar {
+      display: flex;
+      gap: 0;
+      margin-top: 16px;
+      background-color: var(--clr-surface-dark);
+      border: 1px solid var(--clr-border-dim);
+      border-radius: var(--r-8);
+      padding: 16px 24px;
+    }
+
+    .stats-bar__item {
+      flex: 1;
+    }
+
+    .stats-bar__label {
+      font-size: var(--fs-12);
+      line-height: 16px;
+      color: var(--clr-text-sub);
+    }
+
+    .stats-bar__value {
+      font-size: var(--fs-16);
+      line-height: 24px;
+      color: var(--clr-text-white);
+      margin-top: 6px;
+    }
+
+    /* -------- RIGHT COLUMN – SCRIPT PANEL -------- */
+    .script-col {
+      width: 368px;
+      flex-shrink: 0;
+      background-color: var(--clr-surface-mid);
+      border: 1px solid var(--clr-border-dim);
+      border-radius: var(--r-8);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Script panel header */
+    .script-panel__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px;
+      border-bottom: 1px solid var(--clr-border-dim);
+      flex-shrink: 0;
+    }
+
+    .script-panel__title {
+      font-size: var(--fs-20);
+      line-height: 36px;
+      color: var(--clr-text-heading);
+      font-weight: 400;
+    }
+
+    .script-panel__copy-icon-btn {
+      width: 14px;
+      height: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .script-panel__copy-icon-btn img {
+      width: 14px;
+      height: 16px;
+      object-fit: contain;
+    }
+
+    /* Script content area */
+    .script-panel__body {
+      flex: 1;
+      overflow: hidden;
+      padding: 22px;
+    }
+
+    .script-content {
+      background-color: var(--clr-surface-card);
+      border-radius: var(--r-8);
+      padding: 16px 16px 16px 16px;
+      height: 100%;
+      overflow-y: auto;
+      font-size: var(--fs-14);
+      line-height: 20px;
+    }
+
+    .script-content::-webkit-scrollbar { width: 4px; }
+    .script-content::-webkit-scrollbar-track { background: transparent; }
+    .script-content::-webkit-scrollbar-thumb { background: #404040; border-radius: 2px; }
+
+    /* Script sections */
+    .script-section {
+      border-left: 4px solid var(--clr-script-border);
+      padding-left: 12px;
+      margin-bottom: 20px;
+    }
+
+    .script-section:last-child { margin-bottom: 0; }
+
+    .script-section__heading {
+      color: var(--clr-text-muted);
+      margin-bottom: 4px;
+      font-size: var(--fs-14);
+      line-height: 22px;
+    }
+
+    .script-section__body {
+      color: var(--clr-text-body);
+      font-size: var(--fs-14);
+      line-height: 21px;
+    }
+
+    /* Script panel footer buttons */
+    .script-panel__footer {
+      border-top: 1px solid var(--clr-border-dim);
+      padding: 18px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn--script {
+      height: 44px;
+      border-radius: var(--r-8);
+      background-color: var(--clr-blue);
+      color: var(--clr-text-white);
+      font-size: var(--fs-16);
+      width: 100%;
+    }
+
+    .btn--script:hover { background-color: #1d4fd8; }
+
+    /* ============================================================
+       ADVANCED EXPORT OPTIONS
+    ============================================================ */
+    .export-section {
+      margin-top: 24px;
+      background-color: var(--clr-surface-mid);
+      border: 1px solid var(--clr-border-dim);
+      border-radius: var(--r-8);
+      padding: 17px 24px 24px;
+    }
+
+    .export-section__title {
+      font-size: var(--fs-20);
+      line-height: 36px;
+      color: var(--clr-text-heading);
+      font-weight: 400;
+    }
+
+    .export-section__subtitle {
+      font-size: var(--fs-16);
+      line-height: 24px;
+      color: var(--clr-text-muted);
+      margin-top: 4px;
+      margin-bottom: 24px;
+    }
+
+    /* Cards grid */
+    .export-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    /* Export card */
+    .export-card {
+      background-color: var(--clr-surface-card);
+      border: 1px solid var(--clr-border-mid);
+      border-radius: var(--r-8);
+      padding: 16px;
+    }
+
+    .export-card__header {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .export-card__icon-wrap {
+      width: 40px;
+      height: 40px;
+      background-color: var(--clr-icon-bg);
+      border-radius: var(--r-8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .export-card__icon-wrap img {
+      width: 18px;
+      height: 16px;
+      object-fit: contain;
+    }
+
+    .export-card__info-title {
+      font-size: var(--fs-16);
+      line-height: 25px;
+      color: var(--clr-text-white);
+    }
+
+    .export-card__info-sub {
+      font-size: var(--fs-12);
+      line-height: 16px;
+      color: var(--clr-text-muted);
+      margin-top: 2px;
+    }
+
+    /* Format buttons inside cards */
+    .export-card__btns {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn--format {
+      height: 36px;
+      border-radius: var(--r-4);
+      background-color: var(--clr-blue);
+      color: var(--clr-text-white);
+      font-size: var(--fs-14);
+      font-weight: 400;
+      width: 100%;
+      transition: background-color 0.2s, transform 0.15s;
+    }
+
+    .btn--format:hover { background-color: #1d4fd8; transform: translateY(-1px); }
+    .btn--format:active { transform: translateY(0); }
+
+    /* ============================================================
+       HAMBURGER / MOBILE NAV  (not in design but required)
+    ============================================================ */
+    .hamburger-btn {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      width: 40px;
+      height: 40px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .hamburger-btn__bar {
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: var(--clr-text-white);
+      border-radius: 2px;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+
+    .hamburger-btn[aria-expanded="true"] .hamburger-btn__bar:nth-child(1) {
+      transform: translateY(7px) rotate(45deg);
+    }
+    .hamburger-btn[aria-expanded="true"] .hamburger-btn__bar:nth-child(2) {
+      opacity: 0;
+    }
+    .hamburger-btn[aria-expanded="true"] .hamburger-btn__bar:nth-child(3) {
+      transform: translateY(-7px) rotate(-45deg);
+    }
+
+    .mobile-nav {
+      display: none;
+      flex-direction: column;
+      background: #111111;
+      border-bottom: 1px solid #222;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease;
+    }
+
+    .mobile-nav.is-open { max-height: 200px; }
+
+    .mobile-nav__link {
+      display: block;
+      padding: 14px 20px;
+      font-size: 16px;
+      color: var(--clr-text-white);
+      border-bottom: 1px solid #1e1e1e;
+      transition: background 0.2s;
+    }
+
+    .mobile-nav__link:hover { background: #1e1e1e; }
+
+    /* ============================================================
+       RESPONSIVE — TABLET (≤ 1024px)
+    ============================================================ */
+    @media (max-width: 1024px) {
+      .page { padding: 20px; }
+
+      .content-row {
+        flex-direction: column;
+      }
+
+      .script-col {
+        width: 100%;
+      }
+
+      .script-panel__body { padding: 16px; }
+
+      .export-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .hamburger-btn { display: flex; }
+      .mobile-nav { display: flex; }
+
+      .avatar { display: none; }
+    }
+
+    /* ============================================================
+       RESPONSIVE — MOBILE (≤ 768px)
+    ============================================================ */
+    @media (max-width: 768px) {
+      .page { padding: 16px; }
+
+      .page-header__title { font-size: 22px; }
+      .page-header__subtitle { font-size: 14px; }
+
+      .video-actions { flex-direction: column; }
+
+      .stats-bar {
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .export-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .export-section__title { font-size: 18px; }
+
+      .script-panel__title { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile nav drawer (tablet/mobile only) -->
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation">
+    <a class="mobile-nav__link" href="#">Home</a>
+    <a class="mobile-nav__link" href="#">Projects</a>
+    <a class="mobile-nav__link" href="#">Settings</a>
+  </nav>
+
+  <main class="page">
+
+    <!-- ====================================================
+         PAGE HEADER
+    ==================================================== -->
+    <header class="page-header">
+      <div class="page-header__text">
+        <h1 class="page-header__title">Final Output Preview</h1>
+        <p class="page-header__subtitle">Review and download your generated video content</p>
+      </div>
+
+      <!-- Avatar (top-right) -->
+      <div class="avatar" aria-label="User avatar">
+        <img
+          src="https://www.figma.com/api/mcp/asset/3cf96023-555d-4cf8-b64d-9492b9289105"
+          alt="User profile avatar"
+        />
+      </div>
+
+      <!-- Hamburger (tablet/mobile) -->
+      <button
+        class="hamburger-btn"
+        id="hamburger-btn"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+      >
+        <span class="hamburger-btn__bar"></span>
+        <span class="hamburger-btn__bar"></span>
+        <span class="hamburger-btn__bar"></span>
+      </button>
+    </header>
+
+    <!-- ====================================================
+         MAIN CONTENT ROW
+    ==================================================== -->
+    <div class="content-row">
+
+      <!-- ---- LEFT: VIDEO COLUMN ---- -->
+      <section class="video-col" aria-label="Video output preview">
+
+        <h2 class="video-col__label">Video Output</h2>
+
+        <!-- Video player wrapper -->
+        <div class="video-wrapper">
+          <div class="video-player" role="img" aria-label="Video preview area">
+            <!-- Play button -->
+            <button class="video-player__play-btn" aria-label="Play video preview">
+              <img
+                src="https://www.figma.com/api/mcp/asset/0e49f7f6-4732-454a-af31-7be5d548e59e"
+                alt="Play button"
+              />
+            </button>
+          </div>
+          <p class="video-caption">click to check video</p>
+        </div>
+
+        <!-- Action buttons: Download + Regenerate -->
+        <div class="video-actions">
+          <button class="btn btn--primary" aria-label="Download MP4">
+            <img
+              class="btn__icon"
+              src="https://www.figma.com/api/mcp/asset/a63fbefb-99c5-4a3e-ade6-3821e83d0f84"
+              alt=""
+              aria-hidden="true"
+            />
+            Download MP4
+          </button>
+
+          <button class="btn btn--primary" aria-label="Regenerate video">
+            <img
+              class="btn__icon"
+              src="https://www.figma.com/api/mcp/asset/2aa806a9-1cd6-4445-be92-d4f9256c26b1"
+              alt=""
+              aria-hidden="true"
+            />
+            Regenerate
+          </button>
+        </div>
+
+        <!-- Stats bar -->
+        <div class="stats-bar" role="list" aria-label="Video metadata">
+          <div class="stats-bar__item" role="listitem">
+            <p class="stats-bar__label">Duration</p>
+            <p class="stats-bar__value">2:45</p>
+          </div>
+          <div class="stats-bar__item" role="listitem">
+            <p class="stats-bar__label">Resolution</p>
+            <p class="stats-bar__value">1920x1080</p>
+          </div>
+          <div class="stats-bar__item" role="listitem">
+            <p class="stats-bar__label">File Size</p>
+            <p class="stats-bar__value">45.2 MB</p>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ---- RIGHT: SCRIPT PANEL ---- -->
+      <aside class="script-col" aria-label="Script preview">
+
+        <!-- Panel header -->
+        <div class="script-panel__header">
+          <h2 class="script-panel__title">Script Preview</h2>
+          <button class="script-panel__copy-icon-btn" aria-label="Copy script icon">
+            <img
+              src="https://www.figma.com/api/mcp/asset/aea2ce90-dc0f-4ae9-adae-ce1dc58d09f0"
+              alt="Copy icon"
+            />
+          </button>
+        </div>
+
+        <!-- Script content -->
+        <div class="script-panel__body">
+          <div class="script-content" role="document" aria-label="Video script">
+
+            <div class="script-section">
+              <p class="script-section__heading">1. Introduction</p>
+              <p class="script-section__body">Welcome to today's tutorial on advanced video editing techniques...</p>
+            </div>
+
+            <div class="script-section">
+              <p class="script-section__heading">2. Main Explanation</p>
+              <p class="script-section__body">In this section, we'll dive deep into the core concepts...</p>
+            </div>
+
+            <div class="script-section">
+              <p class="script-section__heading">3. Practical Example</p>
+              <p class="script-section__body">Let's look at a real-world example to demonstrate...</p>
+            </div>
+
+            <div class="script-section">
+              <p class="script-section__heading">4. Application</p>
+              <p class="script-section__body">Now you can apply these techniques to your own projects...</p>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Footer buttons -->
+        <div class="script-panel__footer">
+          <button class="btn btn--script" aria-label="Copy full script">
+            <img
+              class="btn__icon"
+              src="https://www.figma.com/api/mcp/asset/62eed76f-2b79-42da-a715-d08b370eb74b"
+              alt=""
+              aria-hidden="true"
+            />
+            Copy Script
+          </button>
+          <button class="btn btn--script" aria-label="Edit script">
+            <img
+              class="btn__icon"
+              src="https://www.figma.com/api/mcp/asset/77dd189c-f44b-4e19-ac60-2bba7d73d2e9"
+              alt=""
+              aria-hidden="true"
+            />
+            Edit Script
+          </button>
+        </div>
+
+      </aside>
+
+    </div><!-- /.content-row -->
+
+    <!-- ====================================================
+         ADVANCED EXPORT OPTIONS
+    ==================================================== -->
+    <section class="export-section" aria-label="Advanced export options">
+
+      <h2 class="export-section__title">Advanced Export Options</h2>
+      <p class="export-section__subtitle">Additional formats and customization options</p>
+
+      <div class="export-grid">
+
+        <!-- Card: Video Formats -->
+        <article class="export-card" aria-label="Video formats export">
+          <div class="export-card__header">
+            <div class="export-card__icon-wrap" aria-hidden="true">
+              <img
+                src="https://www.figma.com/api/mcp/asset/f92c8a73-06f0-44c6-830a-46dd9b07592f"
+                alt="Video formats icon"
+              />
+            </div>
+            <div>
+              <p class="export-card__info-title">Video Formats</p>
+              <p class="export-card__info-sub">Multiple video exports</p>
+            </div>
+          </div>
+          <div class="export-card__btns">
+            <button class="btn--format" aria-label="Download MP4 720p">MP4 (720p)</button>
+            <button class="btn--format" aria-label="Download MP4 1080p">MP4 (1080p)</button>
+          </div>
+        </article>
+
+        <!-- Card: Audio Only -->
+        <article class="export-card" aria-label="Audio only export">
+          <div class="export-card__header">
+            <div class="export-card__icon-wrap" aria-hidden="true">
+              <img
+                src="https://www.figma.com/api/mcp/asset/5bc119b2-fd60-4ad4-b5e3-0cf7c2d095a0"
+                alt="Audio icon"
+              />
+            </div>
+            <div>
+              <p class="export-card__info-title">Audio Only</p>
+              <p class="export-card__info-sub">Extract audio tracks</p>
+            </div>
+          </div>
+          <div class="export-card__btns">
+            <button class="btn--format" aria-label="Download MP3">MP3</button>
+            <button class="btn--format" aria-label="Download FLAC">FLAC</button>
+          </div>
+        </article>
+
+        <!-- Card: Text Formats -->
+        <article class="export-card" aria-label="Text formats export">
+          <div class="export-card__header">
+            <div class="export-card__icon-wrap" aria-hidden="true">
+              <img
+                src="https://www.figma.com/api/mcp/asset/bacd2779-3c4f-49fe-bfeb-3c6f21e55303"
+                alt="Text formats icon"
+              />
+            </div>
+            <div>
+              <p class="export-card__info-title">Text Formats</p>
+              <p class="export-card__info-sub">Script and captions</p>
+            </div>
+          </div>
+          <div class="export-card__btns">
+            <button class="btn--format" aria-label="Download TXT script">TXT Script</button>
+            <button class="btn--format" aria-label="Download DOCX">DOCX</button>
+          </div>
+        </article>
+
+      </div><!-- /.export-grid -->
+
+    </section>
+
+  </main>
+
+  <script>
+    // Hamburger toggle
+    const hamburgerBtn = document.getElementById('hamburger-btn');
+    const mobileNav    = document.getElementById('mobile-nav');
+
+    if (hamburgerBtn && mobileNav) {
+      hamburgerBtn.addEventListener('click', function () {
+        const isOpen = this.getAttribute('aria-expanded') === 'true';
+        this.setAttribute('aria-expanded', String(!isOpen));
+        mobileNav.classList.toggle('is-open', !isOpen);
+      });
+
+      mobileNav.querySelectorAll('.mobile-nav__link').forEach(function (link) {
+        link.addEventListener('click', function () {
+          hamburgerBtn.setAttribute('aria-expanded', 'false');
+          mobileNav.classList.remove('is-open');
+        });
+      });
+    }
+  </script>
+
+</body>
+</html>

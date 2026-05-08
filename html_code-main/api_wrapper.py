@@ -37,6 +37,10 @@ def upload_to_supabase(file_path: Path, bucket: str, folder: str) -> Optional[st
         from supabase import create_client, Client
         supabase_url = os.getenv("SUPABASE_URL")
         supabase_key = os.getenv("SUPABASE_SERVICE_KEY")
+        
+        print(f"DEBUG: SUPABASE_URL = {supabase_url}")
+        print(f"DEBUG: SUPABASE_KEY exists = {bool(supabase_key)}")
+        
         if not supabase_url or not supabase_key:
             print(f"Supabase credentials not found, skipping upload: {file_path}")
             return None
@@ -44,16 +48,26 @@ def upload_to_supabase(file_path: Path, bucket: str, folder: str) -> Optional[st
         supabase: Client = create_client(supabase_url, supabase_key)
         
         file_name = f"{folder}/{file_path.name}"
+        print(f"DEBUG: Uploading {file_path} to bucket {bucket}/{file_name}")
+        
         with open(file_path, "rb") as f:
-            supabase.storage.from_(bucket).upload(
-                file=file_name,
-                file_contents=f,
-                file_options={"content-type": "application/octet-stream"}
+            response = supabase.storage.from_(bucket).upload(
+                path=file_name,
+                file=f
             )
         
+        print(f"DEBUG: Upload response = {response}")
+        
         public_url = supabase.storage.from_(bucket).get_public_url(file_name)
+        print(f"DEBUG: Public URL = {public_url}")
+        print("UPLOAD RESULT:", public_url)
+
         return public_url
     except Exception as e:
+        import traceback
+        print(f"DEBUG: Full error traceback:")
+        print(traceback.format_exc())
+        print("UPLOAD ERROR:", str(e))
         print(f"Failed to upload {file_path}: {e}")
         return None
 
@@ -106,6 +120,10 @@ def run_pipeline(
             json.dumps(script_data, indent=2, ensure_ascii=False),
             encoding="utf-8"
         )
+
+        script_content = json.dumps(script_data, ensure_ascii=False)
+        output_urls["script_content"] = script_content
+        output_urls["scenes"] = script_data.get("scenes", [])
         
         yield ("generating_html", output_urls)
         generate_html_from_script(script_data, str(html_file))
@@ -197,7 +215,26 @@ if __name__ == "__main__":
     
     user_id = (args.user_id or '').strip() or 'anonymous'
     
+    final_video_url = None
     for status, urls in run_pipeline(subtopic, user_id):
         print(f"Status: {status}")
+        sys.stdout.flush()
         if urls.get("video_url"):
+            final_video_url = urls["video_url"]
             print(f"Video URL: {urls['video_url']}")
+            sys.stdout.flush()
+
+    json_file = JSON_DIR / f"script_{safe_filename(subtopic.title())}.json"
+    if json_file.exists():
+        script_content = json_file.read_text(encoding="utf-8")
+        script_no_newlines = script_content.replace('\n', ' ').replace('\r', '').strip()
+        print(f"Script: {script_no_newlines}")
+        sys.stdout.flush()
+        script_data = json.loads(script_content)
+        if "scenes" in script_data:
+            scenes_json = json.dumps(script_data["scenes"], ensure_ascii=False)
+            print(f"Scenes: {scenes_json}")
+            sys.stdout.flush()
+
+if final_video_url:
+    print(final_video_url)

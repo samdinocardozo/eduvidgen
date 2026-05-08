@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect, useRef } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import styles from './page.module.css';
@@ -14,6 +14,12 @@ const PROGRESS_STEPS = [
   { key: 'capturing_snapshots', label: 'Capturing snapshots...' },
   { key: 'snapshots_captured', label: 'Snapshots captured!' },
   { key: 'generating_audio', label: 'Generating narration audio...' },
+  { key: 'generating_audio_scene_1', label: 'Generating audio for scene 1...' },
+  { key: 'generating_audio_scene_2', label: 'Generating audio for scene 2...' },
+  { key: 'generating_audio_scene_3', label: 'Generating audio for scene 3...' },
+  { key: 'generating_audio_scene_4', label: 'Generating audio for scene 4...' },
+  { key: 'generating_audio_scene_5', label: 'Generating audio for scene 5...' },
+  { key: 'generating_full_audio', label: 'Generating full narration...' },
   { key: 'audio_generated', label: 'Audio generated!' },
   { key: 'compiling_video', label: 'Compiling final video...' },
   { key: 'video_compiled', label: 'Video compiled!' },
@@ -44,6 +50,7 @@ function groupProjectsByDate(projects) {
 
 export default function MainPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [uploadMenuOpen, setUploadMenuOpen] = useState(false);
@@ -59,10 +66,18 @@ export default function MainPage() {
   const [error, setError] = useState('');
   const [projects, setProjects] = useState([]);
   const [selectedProject, setSelectedProject] = useState(null);
+  const [isListening, setIsListening] = useState(false);
   const uploadMenuRef = useRef(null);
   const fileInputRef = useRef(null);
   const imageInputRef = useRef(null);
   const projectsCollapsedRef = useRef(null);
+
+  useEffect(() => {
+    const urlTopic = searchParams.get('topic');
+    if (urlTopic) {
+      setTopic(urlTopic);
+    }
+  }, [searchParams]);
 
   const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
   const closeSidebar = () => setSidebarOpen(false);
@@ -81,6 +96,81 @@ export default function MainPage() {
 
   const removeFile = (index) => {
     setUploadedFiles(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const handleVoiceInput = () => {
+    if (isListening) return;
+    
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      setError('Voice input is not supported in this browser. Please use Chrome, Edge, or Safari. Firefox is not supported.');
+      return;
+    }
+    
+    const recognition = new SpeechRecognition();
+    recognition.interimResults = true;
+    recognition.continuous = false;
+    recognition.lang = 'en-US';
+    recognition.maxAlternatives = 1;
+    
+    recognition.onstart = () => {
+      setIsListening(true);
+      setError('');
+      console.log('Speech recognition started');
+    };
+    
+    recognition.onresult = (e) => {
+      let transcript = '';
+      for (let i = 0; i < e.results.length; i++) {
+        transcript += e.results[i][0].transcript;
+      }
+      console.log('Transcript:', transcript);
+      setTopic(prev => prev ? prev + ' ' + transcript : transcript);
+    };
+    
+    recognition.onerror = (event) => {
+      console.error('Speech recognition error:', event.error);
+      setIsListening(false);
+      
+      switch (event.error) {
+        case 'no-speech':
+          setError('No speech detected. Please try again and speak clearly.');
+          break;
+        case 'audio-capture':
+          setError('Microphone not found. Please ensure your microphone is connected and allowed.');
+          break;
+        case 'not-allowed':
+          setError('Microphone permission denied. Please allow microphone access in your browser settings.');
+          break;
+        case 'network':
+          setError('Network error. Please check your internet connection.');
+          break;
+        case 'aborted':
+          setError('Voice input was cancelled. Please try again.');
+          break;
+        case 'language-not-supported':
+          setError('The selected language is not supported.');
+          break;
+        default:
+          setError('Voice recognition error: ' + event.error + '. Please try again.');
+      }
+    };
+    
+    recognition.onend = () => {
+      setIsListening(false);
+      console.log('Speech recognition ended');
+    };
+    
+    recognition.onboundary = (event) => {
+      console.log('Boundary event:', event.name);
+    };
+    
+    try {
+      recognition.start();
+    } catch (err) {
+      console.error('Failed to start recognition:', err);
+      setError('Failed to start voice input. Please try again.');
+    }
   };
 
   useEffect(() => {
@@ -119,7 +209,7 @@ export default function MainPage() {
     }
   };
 
-  const saveProject = async (topic, subtopic, videoUrl, htmlUrl, userId) => {
+  const saveProject = async (topic, subtopic, videoUrl, htmlUrl, userId, script, scenes) => {
     const { data, error } = await supabase
       .from('projects')
       .insert([
@@ -130,15 +220,25 @@ export default function MainPage() {
           video_url: videoUrl,
           html_url: htmlUrl,
           chat_history: topic,
+          script: script,
+          scenes: scenes,
           created_at: new Date().toISOString(),
           status: 'completed'
         }
       ])
       .select();
     
-    if (data && !error) {
-      setProjects(prev => [data[0], ...prev]);
+    if (error) {
+      console.error('Error saving project:', error);
+      setError('Failed to save project to database');
+      return null;
     }
+    
+    if (data) {
+      setProjects(prev => [data[0], ...prev]);
+      return data[0];
+    }
+    return null;
   };
 
   useEffect(() => {
@@ -205,7 +305,13 @@ export default function MainPage() {
               const data = JSON.parse(line.slice(6));
               setProgressStatus(data.status);
 
-              const stepIndex = PROGRESS_STEPS.findIndex(s => s.key === data.status);
+              let stepIndex = PROGRESS_STEPS.findIndex(s => s.key === data.status);
+              if (stepIndex === -1) {
+                const sceneMatch = data.status.match(/^generating_audio_scene_(\d+)$/);
+                if (sceneMatch) {
+                  stepIndex = 7 + parseInt(sceneMatch[1]);
+                }
+              }
               if (stepIndex !== -1) {
                 setProgressPercent(Math.round((stepIndex / (PROGRESS_STEPS.length - 1)) * 100));
               }
@@ -215,8 +321,9 @@ export default function MainPage() {
                 setGeneratedVideoUrl(data.videoUrl);
                 setGeneratedTopic(topic.trim());
                 if (user && data.videoUrl) {
-                  saveProject(topic.trim(), topic.trim(), data.videoUrl, null, user.id);
+                  await saveProject(topic.trim(), topic.trim(), data.videoUrl, null, user.id, data.script || null, data.scenes || null);
                 }
+                router.push(`/output?videoUrl=${encodeURIComponent(data.videoUrl || '')}&topic=${encodeURIComponent(topic.trim())}&script=`);
               }
 
               if (data.status.startsWith('error')) {
@@ -266,12 +373,12 @@ export default function MainPage() {
           <Link className={styles.sidebar__logo} href="/" aria-label="EduVidGen home">
             EduVidGen<span className={styles.sidebar__logoDot}>.</span>
           </Link>
-          <Link className={styles.sidebar__btnNew} href="/main" aria-label="Create new video">
+          <Link className={styles.sidebar__btnNew} href="/recent-projects" aria-label="View all videos">
             <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
               <line x1="12" y1="5" x2="12" y2="19" />
               <line x1="5" y1="12" x2="19" y2="12" />
             </svg>
-            New Video
+            All Videos
           </Link>
         </header>
 
@@ -374,7 +481,7 @@ export default function MainPage() {
 
         <div className={styles.heroSubtitle}>
           <span className={styles.heroSubtitle__text}>where to begin?</span>
-          <Link className={styles.heroSubtitle__link} href="#">click me</Link>
+          <Link className={styles.heroSubtitle__link} href="/how-it-works">click me</Link>
         </div>
 
         <section className={styles.promptCard} aria-label="Topic prompt input">
@@ -447,19 +554,6 @@ export default function MainPage() {
                       </div>
                     </button>
                     <button 
-                      className={`${styles.uploadMenu__item} ${styles['uploadMenu__item--drive']}`} 
-                      role="menuitem"
-                      onClick={() => { console.log('Add from Drive clicked'); setUploadMenuOpen(false); }}
-                    >
-                      <svg className={styles.uploadMenu__icon} viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M8 1l6 4v10H2V5l6-4z" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinejoin="round"/>
-                      </svg>
-                      <div className={styles.uploadMenu__text}>
-                        <span className={styles.uploadMenu__label}>Add from Drive</span>
-                        <span className={styles.uploadMenu__sub}>Import from cloud storage</span>
-                      </div>
-                    </button>
-                    <button 
                       className={`${styles.uploadMenu__item} ${styles['uploadMenu__item--photos']}`} 
                       role="menuitem"
                       onClick={() => { 
@@ -480,13 +574,26 @@ export default function MainPage() {
                 )}
               </div>
 
-              <button className={`${styles.iconBtn} ${styles['iconBtn--mic']}`} aria-label="Record voice input">
-                <svg viewBox="0 0 21 29" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                  <rect x="5.5" y="1" width="10" height="16" rx="5" fill="white"/>
-                  <path d="M1 14.5C1 19.7467 5.25329 24 10.5 24C15.7467 24 20 19.7467 20 14.5" stroke="white" strokeWidth="2" strokeLinecap="round" fill="none"/>
-                  <line x1="10.5" y1="24" x2="10.5" y2="28" stroke="white" strokeWidth="2" strokeLinecap="round"/>
-                  <line x1="7" y1="28" x2="14" y2="28" stroke="white" strokeWidth="2" strokeLinecap="round"/>
-                </svg>
+              <button
+                className={`${styles.iconBtn} ${styles['iconBtn--mic']} ${isListening ? styles['iconBtn--mic--listening'] : ''}`}
+                onClick={handleVoiceInput}
+                aria-label="Record voice input"
+              >
+                {isListening ? (
+                  <svg viewBox="0 0 21 29" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <rect x="5.5" y="1" width="10" height="16" rx="5" fill="#ef4444"/>
+                    <path d="M1 14.5C1 19.7467 5.25329 24 10.5 24C15.7467 24 20 19.7467 20 14.5" stroke="#ef4444" strokeWidth="2" strokeLinecap="round" fill="none"/>
+                    <line x1="10.5" y1="24" x2="10.5" y2="28" stroke="#ef4444" strokeWidth="2" strokeLinecap="round"/>
+                    <line x1="7" y1="28" x2="14" y2="28" stroke="#ef4444" strokeWidth="2" strokeLinecap="round"/>
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 21 29" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <rect x="5.5" y="1" width="10" height="16" rx="5" fill="white"/>
+                    <path d="M1 14.5C1 19.7467 5.25329 24 10.5 24C15.7467 24 20 19.7467 20 14.5" stroke="white" strokeWidth="2" strokeLinecap="round" fill="none"/>
+                    <line x1="10.5" y1="24" x2="10.5" y2="28" stroke="white" strokeWidth="2" strokeLinecap="round"/>
+                    <line x1="7" y1="28" x2="14" y2="28" stroke="white" strokeWidth="2" strokeLinecap="round"/>
+                  </svg>
+                )}
               </button>
             </div>
 
@@ -534,7 +641,7 @@ export default function MainPage() {
                 rel="noopener noreferrer"
                 className={styles.videoLink}
               >
-                Open Video
+                Download Video
               </a>
             </div>
           )}
@@ -551,35 +658,33 @@ export default function MainPage() {
           </button>
 
           <div className={`${styles.projectsGrid} ${projectsCollapsed ? styles['projectsGrid--collapsed'] : ''}`} role="list">
-            <Link href="/recent-projects" className={styles.projectCard} role="listitem" tabIndex={0}>
-              <div className={styles.projectCard__preview}>
-                <span className={styles.projectCard__previewLabel}>Video Preview</span>
+            {projects.length === 0 ? (
+              <div className={styles.emptyState}>
+                <p>No projects yet</p>
               </div>
-              <div className={styles.projectCard__meta}>
-                <h4 className={styles.projectCard__title}>Topic 1: Introduction to Algorithms</h4>
-                <p className={styles.projectCard__date}>Created 2 days ago</p>
-              </div>
-            </Link>
-
-            <Link href="/recent-projects" className={styles.projectCard} role="listitem" tabIndex={0}>
-              <div className={styles.projectCard__preview}>
-                <span className={styles.projectCard__previewLabel}>Video Preview</span>
-              </div>
-              <div className={styles.projectCard__meta}>
-                <h4 className={styles.projectCard__title}>Topic 2: Asymptotic Notations</h4>
-                <p className={styles.projectCard__date}>Created 1 week ago</p>
-              </div>
-            </Link>
-
-            <Link href="/recent-projects" className={styles.projectCard} role="listitem" tabIndex={0}>
-              <div className={styles.projectCard__preview}>
-                <span className={styles.projectCard__previewLabel}>Video Preview</span>
-              </div>
-              <div className={styles.projectCard__meta}>
-                <h4 className={styles.projectCard__title}>Topic 3: Time and Space Complexity</h4>
-                <p className={styles.projectCard__date}>Created 2 weeks ago</p>
-              </div>
-            </Link>
+            ) : (
+              projects.slice(0, 3).map((project, index) => (
+                <Link
+                  key={project.id}
+                  href={`/output?videoUrl=${encodeURIComponent(project.video_url || '')}&topic=${encodeURIComponent(project.topic || '')}&script=${encodeURIComponent(project.script || '')}`}
+                  className={styles.projectCard}
+                  role="listitem"
+                  tabIndex={0}
+                >
+                  <div className={styles.projectCard__preview}>
+                    {project.video_url ? (
+                      <video src={project.video_url} className={styles.projectCard__videoPreview} muted />
+                    ) : (
+                      <span className={styles.projectCard__previewLabel}>Video Preview</span>
+                    )}
+                  </div>
+                  <div className={styles.projectCard__meta}>
+                    <h4 className={styles.projectCard__title}>{project.topic}</h4>
+                    <p className={styles.projectCard__date}>{formatDate(project.created_at)}</p>
+                  </div>
+                </Link>
+              ))
+            )}
           </div>
         </section>
       </main>

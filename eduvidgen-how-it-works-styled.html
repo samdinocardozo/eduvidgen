@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduVidGen – How It Works</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&family=Moirai+One&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       DESIGN TOKENS — Luxury Editorial Dark (matches eduvidgen-styled)
+    ============================================================ */
+    :root {
+      --bg:               #08080a;
+      --bg-surface:       #0f0f12;
+      --bg-elevated:      #151518;
+      --bg-card:          #111114;
+      --border-subtle:    rgba(255,255,255,0.06);
+      --border-mid:       rgba(255,255,255,0.10);
+      --border-bright:    rgba(255,255,255,0.18);
+
+      --gold:             #c9a96e;
+      --gold-dim:         rgba(201,169,110,0.14);
+      --gold-glow:        rgba(201,169,110,0.08);
+      --gold-bright:      #e2c08a;
+
+      --blue:             #2563eb;
+      --blue-bright:      #3b82f6;
+      --blue-glow:        rgba(37,99,235,0.25);
+
+      --text:             #f0ede8;
+      --text-soft:        #9b9790;
+      --text-dim:         #5a5752;
+      --text-logo:        #e8e0d4;
+
+      --rose:             #d4b8b0;
+
+      --font-display:     'Cormorant Garamond', serif;
+      --font-body:        'DM Sans', sans-serif;
+      --font-dot:         'Moirai One', cursive;
+
+      --r-sm:   6px;
+      --r-md:   12px;
+      --r-lg:   20px;
+      --r-xl:   28px;
+      --r-full: 9999px;
+
+      --shadow-card:    0 2px 0 rgba(255,255,255,0.03) inset, 0 24px 48px rgba(0,0,0,0.5);
+      --shadow-prompt:  0 0 0 1px rgba(255,255,255,0.06), 0 32px 64px rgba(0,0,0,0.6);
+    }
+
+    /* ============================================================
+       RESET & BASE
+    ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-weight: 300;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    }
+
+    /* Ambient gradient blobs */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -20%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 900px;
+      height: 500px;
+      background: radial-gradient(ellipse at center, rgba(37,99,235,0.07) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: 10%;
+      right: -10%;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(ellipse at center, rgba(201,169,110,0.05) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    a { text-decoration: none; color: inherit; }
+    button { cursor: pointer; border: none; background: none; font-family: inherit; }
+
+    /* ============================================================
+       SCROLLBAR
+    ============================================================ */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border-mid); border-radius: var(--r-full); }
+    ::-webkit-scrollbar-thumb:hover { background: var(--border-bright); }
+
+    /* ============================================================
+       PAGE LAYOUT
+    ============================================================ */
+    .page {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 120px;
+    }
+
+    /* ============================================================
+       TOPBAR
+    ============================================================ */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      height: 100px;
+    }
+
+    .topbar__back-btn {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: var(--r-md);
+      color: var(--text-soft);
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 400;
+      transition: background 0.2s, color 0.2s;
+      border: 1px solid transparent;
+    }
+
+    .topbar__back-btn:hover {
+      background: var(--border-subtle);
+      border-color: var(--border-subtle);
+      color: var(--text);
+    }
+
+    .topbar__back-btn svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      stroke-width: 2;
+      fill: none;
+    }
+
+    /* Logo */
+    .topbar__logo {
+      font-family: var(--font-display);
+      font-weight: 300;
+      font-size: 64px;
+      letter-spacing: -1px;
+      color: var(--text-logo);
+      line-height: 1;
+      position: relative;
+      display: inline-block;
+      animation: fadeSlideDown 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .topbar__logo::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      opacity: 0.4;
+    }
+
+    .topbar__logo-dot {
+      font-family: var(--font-dot);
+      font-size: 70px;
+      color: var(--gold);
+      vertical-align: baseline;
+      line-height: 1;
+    }
+
+    /* Hamburger */
+    .hamburger-btn {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      width: 40px;
+      height: 40px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .hamburger-btn__bar {
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: var(--text);
+      border-radius: 2px;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+
+    .hamburger-btn[aria-expanded="true"] .hamburger-btn__bar:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger-btn[aria-expanded="true"] .hamburger-btn__bar:nth-child(2) { opacity: 0; }
+    .hamburger-btn[aria-expanded="true"] .hamburger-btn__bar:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* Mobile nav */
+    .mobile-nav {
+      display: none;
+      flex-direction: column;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease;
+      position: relative;
+      z-index: 10;
+    }
+
+    .mobile-nav.is-open { max-height: 200px; }
+
+    .mobile-nav__link {
+      display: block;
+      padding: 14px 24px;
+      font-family: var(--font-body);
+      font-size: 15px;
+      color: var(--text-soft);
+      border-bottom: 1px solid var(--border-subtle);
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .mobile-nav__link:hover { background: var(--border-subtle); color: var(--text); }
+
+    /* ============================================================
+       HERO SUBTITLE (page heading area)
+    ============================================================ */
+    .page-hero {
+      text-align: center;
+      margin-bottom: 64px;
+      animation: fadeSlideDown 0.8s 0.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .page-hero__eyebrow {
+      font-family: var(--font-body);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 16px;
+      opacity: 0.8;
+    }
+
+    .page-hero__heading {
+      font-family: var(--font-display);
+      font-weight: 300;
+      font-style: italic;
+      font-size: 72px;
+      color: var(--text);
+      letter-spacing: -1px;
+      line-height: 1.05;
+      margin-bottom: 16px;
+    }
+
+    .page-hero__sub {
+      font-family: var(--font-display);
+      font-weight: 300;
+      font-style: italic;
+      font-size: 22px;
+      color: var(--rose);
+      opacity: 0.75;
+    }
+
+    /* Horizontal divider under hero */
+    .page-hero__rule {
+      display: block;
+      width: 120px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin: 28px auto 0;
+      opacity: 0.5;
+    }
+
+    /* ============================================================
+       STEPS SECTION
+    ============================================================ */
+    .steps-section {
+      padding-bottom: 120px;
+    }
+
+    /* A single step row */
+    .step {
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      gap: 0 32px;
+      position: relative;
+      animation: fadeSlideUp 0.7s both;
+    }
+
+    /* Stagger each step's animation */
+    .step:nth-child(1) { animation-delay: 0.15s; }
+    .step:nth-child(2) { animation-delay: 0.22s; }
+    .step:nth-child(3) { animation-delay: 0.29s; }
+    .step:nth-child(4) { animation-delay: 0.36s; }
+    .step:nth-child(5) { animation-delay: 0.43s; }
+    .step:nth-child(6) { animation-delay: 0.50s; }
+    .step:nth-child(7) { animation-delay: 0.57s; }
+
+    /* Left column: number badge + connector line */
+    .step__left {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 4px;
+    }
+
+    .step__number {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1px solid rgba(201,169,110,0.3);
+      background: var(--gold-dim);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 400;
+      color: var(--gold);
+      flex-shrink: 0;
+      position: relative;
+      transition: border-color 0.3s, background 0.3s;
+    }
+
+    /* Gold glow ring on hover */
+    .step:hover .step__number {
+      border-color: rgba(201,169,110,0.6);
+      background: rgba(201,169,110,0.2);
+      box-shadow: 0 0 20px rgba(201,169,110,0.15);
+    }
+
+    /* Connector line between steps */
+    .step__connector {
+      flex: 1;
+      width: 1px;
+      background: linear-gradient(to bottom, rgba(201,169,110,0.2), rgba(201,169,110,0.05));
+      margin-top: 8px;
+      min-height: 40px;
+    }
+
+    /* Last step hides the connector */
+    .step:last-child .step__connector {
+      display: none;
+    }
+
+    /* Right column: the card */
+    .step__card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--r-xl);
+      padding: 32px 36px;
+      margin-bottom: 28px;
+      position: relative;
+      transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s cubic-bezier(0.22,1,0.36,1);
+      overflow: hidden;
+    }
+
+    /* Gold top-edge accent line */
+    .step__card::before {
+      content: '';
+      position: absolute;
+      top: -1px;
+      left: 15%;
+      right: 15%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      opacity: 0;
+      border-radius: var(--r-full);
+      transition: opacity 0.3s;
+    }
+
+    .step:hover .step__card {
+      border-color: rgba(201,169,110,0.15);
+      box-shadow: 0 20px 48px rgba(0,0,0,0.4), 0 0 0 1px rgba(201,169,110,0.06);
+      transform: translateY(-2px);
+    }
+
+    .step:hover .step__card::before {
+      opacity: 0.6;
+    }
+
+    /* Subtle noise-like bg pattern per card */
+    .step__card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 90% 10%, rgba(201,169,110,0.03) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .step__card-header {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .step__title {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 400;
+      color: var(--text);
+      letter-spacing: -0.3px;
+      line-height: 1.2;
+    }
+
+    /* Icon badge next to title */
+    .step__icon {
+      font-size: 20px;
+      opacity: 0.5;
+      line-height: 1;
+      flex-shrink: 0;
+      transition: opacity 0.3s;
+    }
+
+    .step:hover .step__icon { opacity: 0.9; }
+
+    .step__body {
+      font-family: var(--font-body);
+      font-size: 15px;
+      font-weight: 300;
+      color: var(--text-soft);
+      line-height: 1.7;
+      margin-bottom: 16px;
+    }
+
+    .step__body:last-child { margin-bottom: 0; }
+
+    /* Bullet list */
+    .step__list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .step__list:last-child { margin-bottom: 0; }
+
+    .step__list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-family: var(--font-body);
+      font-size: 15px;
+      font-weight: 300;
+      color: var(--text-soft);
+      line-height: 1.6;
+    }
+
+    /* Gold diamond bullet */
+    .step__list li::before {
+      content: '◆';
+      font-size: 7px;
+      color: var(--gold);
+      opacity: 0.6;
+      flex-shrink: 0;
+      margin-top: 7px;
+      transition: opacity 0.2s;
+    }
+
+    .step:hover .step__list li::before { opacity: 1; }
+
+    /* ============================================================
+       FOOTER RULE
+    ============================================================ */
+    .page-footer-rule {
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border-mid), transparent);
+      margin-bottom: 40px;
+    }
+
+    /* ============================================================
+       ANIMATIONS
+    ============================================================ */
+    @keyframes fadeSlideDown {
+      from { opacity: 0; transform: translateY(-18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ============================================================
+       RESPONSIVE — TABLET (≤ 1024px)
+    ============================================================ */
+    @media (max-width: 1024px) {
+      .page { padding: 0 48px; }
+
+      .topbar__back-btn span { display: none; }
+
+      .hamburger-btn { display: flex; }
+
+      .mobile-nav { display: flex; }
+
+      .page-hero__heading { font-size: 52px; }
+
+      .step { grid-template-columns: 56px 1fr; gap: 0 20px; }
+
+      .step__title { font-size: 24px; }
+    }
+
+    /* ============================================================
+       RESPONSIVE — MOBILE (≤ 768px)
+    ============================================================ */
+    @media (max-width: 768px) {
+      .page { padding: 0 20px; }
+
+      .topbar { height: 72px; }
+
+      .topbar__logo { font-size: 44px; }
+      .topbar__logo-dot { font-size: 50px; }
+
+      .page-hero { margin-bottom: 44px; }
+      .page-hero__heading { font-size: 38px; }
+      .page-hero__sub { font-size: 18px; }
+
+      .step { grid-template-columns: 44px 1fr; gap: 0 16px; }
+
+      .step__number { width: 38px; height: 38px; font-size: 16px; }
+
+      .step__card { padding: 24px 20px; }
+
+      .step__title { font-size: 20px; }
+      .step__body, .step__list li { font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile nav drawer -->
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation">
+    <a class="mobile-nav__link" href="#">Home</a>
+    <a class="mobile-nav__link" href="#">How It Works</a>
+    <a class="mobile-nav__link" href="#">Projects</a>
+  </nav>
+
+  <!-- ============================================================ MAIN -->
+  <main class="page">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <a class="topbar__back-btn" href="#" aria-label="Go back to home">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <polyline points="10,3 5,8 10,13" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Home</span>
+      </a>
+
+      <a class="topbar__logo" href="#" aria-label="EduVidGen home">
+        EduVidGen<span class="topbar__logo-dot">.</span>
+      </a>
+
+      <button class="hamburger-btn" id="hamburger-btn" aria-label="Toggle navigation" aria-expanded="false" aria-controls="mobile-nav">
+        <span class="hamburger-btn__bar"></span>
+        <span class="hamburger-btn__bar"></span>
+        <span class="hamburger-btn__bar"></span>
+      </button>
+    </header>
+
+    <!-- PAGE HERO -->
+    <section class="page-hero" aria-label="Page heading">
+      <p class="page-hero__eyebrow">The Process</p>
+      <h1 class="page-hero__heading">How it works?</h1>
+      <p class="page-hero__sub">from topic to finished video — in seven steps</p>
+      <span class="page-hero__rule" aria-hidden="true"></span>
+    </section>
+
+    <!-- STEPS -->
+    <article class="steps-section" aria-label="How EduVidGen works">
+
+      <!-- ── STEP 1 ── -->
+      <div class="step">
+        <div class="step__left">
+          <div class="step__number" aria-hidden="true">1</div>
+          <div class="step__connector" aria-hidden="true"></div>
+        </div>
+        <div class="step__card">
+          <div class="step__card-header">
+            <h2 class="step__title">Enter Your Topic</h2>
+            <span class="step__icon" aria-hidden="true">✦</span>
+          </div>
+          <p class="step__body">Start by typing a topic you want to learn. The system takes your input and begins processing instantly.</p>
+          <ul class="step__list" aria-label="Example topics">
+            <li>"Stack Operations"</li>
+            <li>"Linked List Introduction"</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ── STEP 2 ── -->
+      <div class="step">
+        <div class="step__left">
+          <div class="step__number" aria-hidden="true">2</div>
+          <div class="step__connector" aria-hidden="true"></div>
+        </div>
+        <div class="step__card">
+          <div class="step__card-header">
+            <h2 class="step__title">AI Generates the Script</h2>
+            <span class="step__icon" aria-hidden="true">◈</span>
+          </div>
+          <p class="step__body">Our AI model analyzes your topic and automatically creates a complete teaching blueprint — ensuring the topic is explained clearly and effectively.</p>
+          <ul class="step__list" aria-label="AI output items">
+            <li>A structured explanation</li>
+            <li>Key teaching points</li>
+            <li>A logical flow of content</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ── STEP 3 ── -->
+      <div class="step">
+        <div class="step__left">
+          <div class="step__number" aria-hidden="true">3</div>
+          <div class="step__connector" aria-hidden="true"></div>
+        </div>
+        <div class="step__card">
+          <div class="step__card-header">
+            <h2 class="step__title">Content is Structured into HTML Pages</h2>
+            <span class="step__icon" aria-hidden="true">⬡</span>
+          </div>
+          <p class="step__body">Instead of traditional slides, the system converts the generated script into clean, well-formed web content.</p>
+          <ul class="step__list" aria-label="HTML structuring output">
+            <li>Well-structured HTML content</li>
+            <li>Clean sections for each concept</li>
+            <li>Proper formatting for readability</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ── STEP 4 ── -->
+      <div class="step">
+        <div class="step__left">
+          <div class="step__number" aria-hidden="true">4</div>
+          <div class="step__connector" aria-hidden="true"></div>
+        </div>
+        <div class="step__card">
+          <div class="step__card-header">
+            <h2 class="step__title">HTML Content is Styled and Rendered</h2>
+            <span class="step__icon" aria-hidden="true">◉</span>
+          </div>
+          <p class="step__body">Predefined styles are applied to make the content presentation-ready for the final video output.</p>
+          <ul class="step__list" aria-label="Styling benefits">
+            <li>Visually appealing layout</li>
+            <li>Easy to read typography</li>
+            <li>Suitable for video presentation</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ── STEP 5 ── -->
+      <div class="step">
+        <div class="step__left">
+          <div class="step__number" aria-hidden="true">5</div>
+          <div class="step__connector" aria-hidden="true"></div>
+        </div>
+        <div class="step__card">
+          <div class="step__card-header">
+            <h2 class="step__title">AI Voice Narration is Generated</h2>
+            <span class="step__icon" aria-hidden="true">♦</span>
+          </div>
+          <p class="step__body">The system converts the script into natural-sounding audio that guides the viewer through each concept.</p>
+          <ul class="step__list" aria-label="Voice narration features">
+            <li>Clear, accurate pronunciation</li>
+            <li>Smooth narration for better understanding</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ── STEP 6 ── -->
+      <div class="step">
+        <div class="step__left">
+          <div class="step__number" aria-hidden="true">6</div>
+          <div class="step__connector" aria-hidden="true"></div>
+        </div>
+        <div class="step__card">
+          <div class="step__card-header">
+            <h2 class="step__title">Video is Compiled</h2>
+            <span class="step__icon" aria-hidden="true">▲</span>
+          </div>
+          <p class="step__body">All elements are seamlessly combined into one cohesive educational video.</p>
+          <ul class="step__list" aria-label="Video compilation elements">
+            <li>Styled HTML content rendered as frames</li>
+            <li>Synchronized voice narration</li>
+            <li>Optional smooth transitions</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ── STEP 7 ── -->
+      <div class="step">
+        <div class="step__left">
+          <div class="step__number" aria-hidden="true">7</div>
+          <div class="step__connector" aria-hidden="true"></div>
+        </div>
+        <div class="step__card">
+          <div class="step__card-header">
+            <h2 class="step__title">Final Video is Ready</h2>
+            <span class="step__icon" aria-hidden="true">★</span>
+          </div>
+          <p class="step__body">Within a short time, your complete educational video is generated — no manual editing required.</p>
+          <ul class="step__list" aria-label="Final video features">
+            <li>No manual editing required</li>
+            <li>Ready to watch or download</li>
+          </ul>
+        </div>
+      </div>
+
+    </article>
+
+    <div class="page-footer-rule" aria-hidden="true"></div>
+
+  </main>
+
+  <script>
+    // Hamburger toggle
+    const hamburgerBtn = document.getElementById('hamburger-btn');
+    const mobileNav    = document.getElementById('mobile-nav');
+
+    hamburgerBtn.addEventListener('click', function () {
+      const isOpen = this.getAttribute('aria-expanded') === 'true';
+      this.setAttribute('aria-expanded', String(!isOpen));
+      mobileNav.classList.toggle('is-open', !isOpen);
+    });
+
+    mobileNav.querySelectorAll('.mobile-nav__link').forEach(link => {
+      link.addEventListener('click', () => {
+        hamburgerBtn.setAttribute('aria-expanded', 'false');
+        mobileNav.classList.remove('is-open');
+      });
+    });
+  </script>
+
+</body>
+</html>

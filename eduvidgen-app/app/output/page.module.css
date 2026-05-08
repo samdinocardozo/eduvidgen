@@ -1,0 +1,387 @@
+:root {
+  --clr-page-bg: #171717;
+  --clr-surface-dark: #0a0a0a;
+  --clr-surface-mid: #262626;
+  --clr-surface-card: #171717;
+  --clr-icon-bg: #525252;
+  --clr-border-dim: #404040;
+  --clr-border-mid: #525252;
+  --clr-video-bg: #0d0d0d;
+  --clr-video-inner: #1a1a1a;
+  --clr-blue: #2563eb;
+  --clr-text-heading: #696c79;
+  --clr-text-muted: #a3a3a3;
+  --clr-text-sub: #737373;
+  --clr-text-body: #d4d4d4;
+  --clr-text-white: #ffffff;
+  --clr-text-dim: #404040;
+
+  --fs-30: 30px;
+  --fs-20: 20px;
+  --fs-16: 16px;
+  --fs-14: 14px;
+  --fs-12: 12px;
+
+  --sp-16: 16px;
+  --sp-24: 24px;
+  --sp-32: 32px;
+
+  --r-4: 4px;
+  --r-8: 8px;
+}
+
+.page {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 26px 27px 40px;
+}
+
+.pageHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.pageHeaderText {
+  flex: 1;
+}
+
+.pageHeaderTitle {
+  font-size: var(--fs-30);
+  line-height: 36px;
+  color: var(--clr-text-heading);
+  font-weight: 400;
+}
+
+.pageHeaderSubtitle {
+  font-size: var(--fs-16);
+  line-height: 24px;
+  color: var(--clr-text-muted);
+  margin-top: 8px;
+}
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  overflow: hidden;
+  flex-shrink: 0;
+  margin-left: 16px;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.contentRow {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.videoCol {
+  flex: 1;
+  min-width: 0;
+}
+
+.videoColLabel {
+  font-size: var(--fs-20);
+  font-weight: 900;
+  font-style: italic;
+  line-height: 36px;
+  color: var(--clr-text-heading);
+  margin-bottom: 12px;
+}
+
+.videoWrapper {
+  background-color: var(--clr-video-bg);
+  border-radius: var(--r-8);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.videoPlayer {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background-color: var(--clr-video-inner);
+  border-radius: var(--r-8);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.videoPlayer video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.videoCaption {
+  font-size: var(--fs-14);
+  line-height: 20px;
+  color: var(--clr-text-dim);
+  text-align: center;
+  margin-top: 12px;
+}
+
+.videoActions {
+  display: flex;
+  gap: 16px;
+  margin-top: 20px;
+  width: 100%;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 48px;
+  border-radius: var(--r-8);
+  font-size: var(--fs-16);
+  font-weight: 400;
+  cursor: pointer;
+  border: none;
+  transition: background-color 0.2s, transform 0.15s;
+  white-space: nowrap;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+.btnPrimary {
+  background-color: var(--clr-blue);
+  color: var(--clr-text-white);
+  flex: 1;
+}
+
+.btnPrimary:hover {
+  background-color: #1d4fd8;
+}
+
+.btnIcon {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.exportSection {
+  margin-top: 24px;
+  background-color: var(--clr-surface-mid);
+  border: 1px solid var(--clr-border-dim);
+  border-radius: var(--r-8);
+  padding: 17px 24px 24px;
+}
+
+.exportSectionTitle {
+  font-size: var(--fs-20);
+  line-height: 36px;
+  color: var(--clr-text-heading);
+  font-weight: 400;
+}
+
+.exportSectionSubtitle {
+  font-size: var(--fs-16);
+  line-height: 24px;
+  color: var(--clr-text-muted);
+  margin-top: 4px;
+  margin-bottom: 24px;
+}
+
+.exportGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+
+.exportCard {
+  background-color: var(--clr-surface-card);
+  border: 1px solid var(--clr-border-mid);
+  border-radius: var(--r-8);
+  padding: 16px;
+}
+
+.exportCardHeader {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.exportCardIconWrap {
+  width: 40px;
+  height: 40px;
+  background-color: var(--clr-icon-bg);
+  border-radius: var(--r-8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.exportCardIconWrap img {
+  width: 18px;
+  height: 16px;
+  object-fit: contain;
+}
+
+.exportCardInfoTitle {
+  font-size: var(--fs-16);
+  line-height: 25px;
+  color: var(--clr-text-white);
+}
+
+.exportCardInfoSub {
+  font-size: var(--fs-12);
+  line-height: 16px;
+  color: var(--clr-text-muted);
+  margin-top: 2px;
+}
+
+.exportCardBtns {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.btnFormat {
+  height: 36px;
+  border-radius: var(--r-4);
+  background-color: var(--clr-blue);
+  color: var(--clr-text-white);
+  font-size: var(--fs-14);
+  font-weight: 400;
+  width: 100%;
+  transition: background-color 0.2s, transform 0.15s;
+}
+
+.btnFormat:hover {
+  background-color: #1d4fd8;
+  transform: translateY(-1px);
+}
+
+.btnFormat:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btnFormat:active {
+  transform: translateY(0);
+}
+
+.hamburgerBtn {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 40px;
+  height: 40px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.hamburgerBtnBar {
+  display: block;
+  width: 24px;
+  height: 2px;
+  background: var(--clr-text-white);
+  border-radius: 2px;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.mobileNav {
+  display: none;
+  flex-direction: column;
+  background: #111111;
+  border-bottom: 1px solid #222;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.35s ease;
+}
+
+.mobileNavOpen {
+  max-height: 200px;
+}
+
+.mobileNavLink {
+  display: block;
+  padding: 14px 20px;
+  font-size: 16px;
+  color: var(--clr-text-white);
+  border-bottom: 1px solid #1e1e1e;
+  transition: background 0.2s;
+}
+
+.mobileNavLink:hover {
+  background: #1e1e1e;
+}
+
+@media (max-width: 1024px) {
+  .page {
+    padding: 20px;
+  }
+
+  .contentRow {
+    flex-direction: column;
+  }
+
+  .exportGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .hamburgerBtn {
+    display: flex;
+  }
+
+  .mobileNav {
+    display: flex;
+  }
+
+  .avatar {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .page {
+    padding: 16px;
+  }
+
+  .pageHeaderTitle {
+    font-size: 22px;
+  }
+
+  .pageHeaderSubtitle {
+    font-size: 14px;
+  }
+
+  .videoActions {
+    flex-direction: column;
+  }
+
+  .exportGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .exportSectionTitle {
+    font-size: 18px;
+  }
+}
